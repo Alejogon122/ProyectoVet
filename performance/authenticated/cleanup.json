@@ -1,0 +1,5 @@
+{
+  "database": "ProyectoVet_Validation_5b5ffbb93d93440e901e53977a0e0156",
+  "deleted": true,
+  "evidence": "Mensaje emitido despues de EnsureDeletedAsync en authenticated-run.log"
+}

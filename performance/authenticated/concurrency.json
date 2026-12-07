@@ -1,0 +1,502 @@
+{
+  "timestamp_utc": "2026-12-07T18:21:46.9262658Z",
+  "database": "ProyectoVet_Validation_5b5ffbb93d93440e901e53977a0e0156",
+  "sql_version": "Microsoft SQL Server 2025 (RTM-CU3) (KB5077896) - 17.0.4025.3 (X64) \n\tFeb 25 2026 20:54:27 \n\tCopyright (C) 2025 Microsoft Corporation\n\tExpress Edition (64-bit) on Windows 10 Pro 10.0 \u003CX64\u003E (Build 26300: ) (Hypervisor)\n",
+  "provider": "Microsoft.EntityFrameworkCore.SqlServer",
+  "isolation": "Serializable",
+  "results": [
+    {
+      "scenario": "same_vet",
+      "round": 1,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2571.9385
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 2530.7218
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2566.5168
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2565.6529
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2567.2773
+        }
+      ]
+    },
+    {
+      "scenario": "same_vet",
+      "round": 2,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 4770.5176
+        },
+        {
+          "status": 200,
+          "saved": false,
+          "rejected": true,
+          "elapsed_ms": 4782.8731
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 4761.5156
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 4770.3722
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 4770.1711
+        }
+      ]
+    },
+    {
+      "scenario": "same_vet",
+      "round": 3,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 2380.271
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2366.1175
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2366.1008
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2366.0971
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2366.22
+        }
+      ]
+    },
+    {
+      "scenario": "same_pet",
+      "round": 1,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1126.7894
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 1134.1255
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1126.3483
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1126.3632
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1125.7396
+        }
+      ]
+    },
+    {
+      "scenario": "same_pet",
+      "round": 2,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 503.3041
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 503.2762
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 503.2725
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 503.4911
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 511.093
+        }
+      ]
+    },
+    {
+      "scenario": "same_pet",
+      "round": 3,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 181.6297
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 181.5514
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 181.0526
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 181.7821
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 182.2414
+        }
+      ]
+    },
+    {
+      "scenario": "staggered_overlap",
+      "round": 1,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 12.8194
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 12.8106
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 12.8507
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 12.8483
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 12.8073
+        }
+      ]
+    },
+    {
+      "scenario": "staggered_overlap",
+      "round": 2,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 91.6843
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 91.6993
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 100.3484
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 91.6406
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 91.4242
+        }
+      ]
+    },
+    {
+      "scenario": "staggered_overlap",
+      "round": 3,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 65.7083
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 64.7438
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 66.0879
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 65.9747
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 66.0131
+        }
+      ]
+    },
+    {
+      "scenario": "independent",
+      "round": 1,
+      "contenders": 5,
+      "expected": 5,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 86.5426
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 86.2239
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 95.4726
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 86.2004
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 86.2817
+        }
+      ]
+    },
+    {
+      "scenario": "independent",
+      "round": 2,
+      "contenders": 5,
+      "expected": 5,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 68.417
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 68.3885
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 68.5688
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 75.7913
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 68.5379
+        }
+      ]
+    },
+    {
+      "scenario": "independent",
+      "round": 3,
+      "contenders": 5,
+      "expected": 5,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 74.8144
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 75.6066
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 74.8883
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 74.7905
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 74.847
+        }
+      ]
+    }
+  ],
+  "passed": false
+}

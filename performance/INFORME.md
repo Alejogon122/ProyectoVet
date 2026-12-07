@@ -1,5 +1,7 @@
 # Pruebas de rendimiento de ProyectoVet
 
+> Informe histórico de noviembre, previo a la autenticación de rutas. La evaluación actual con sesiones y la prueba de contención SQL están en [VALIDACION_SQL_Y_RENDIMIENTO.md](VALIDACION_SQL_Y_RENDIMIENTO.md). El script actual requiere autenticación; las instrucciones antiguas de este informe se conservan como contexto histórico.
+
 Fecha local: 18 de noviembre de 2026 (Costa Rica).
 
 La aplicación respondió sin errores en 45 000 peticiones HTTP de lectura contra SQL Server LocalDB. Estos resultados son una referencia con pocos datos; no acreditan capacidad de producción ni el rendimiento del guardado.

@@ -1,0 +1,6 @@
+Diagnostico de la repeticion local del 7 de diciembre de 2026.
+Extraido de sql-diagnostic-run.log; solo datos sinteticos.
+
+System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+---> Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 87) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+Error Number:1205,State:48,Class:13

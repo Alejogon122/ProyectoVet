@@ -1,0 +1,183 @@
+{
+  "timestamp_utc": "2026-12-07T18:27:02.9870793Z",
+  "database": "ProyectoVet_Validation_c78de24b97f048e0b8cce266070e0ab2",
+  "sql_version": "Microsoft SQL Server 2025 (RTM-CU3) (KB5077896) - 17.0.4025.3 (X64) \n\tFeb 25 2026 20:54:27 \n\tCopyright (C) 2025 Microsoft Corporation\n\tExpress Edition (64-bit) on Windows 10 Pro 10.0 \u003CX64\u003E (Build 26300: ) (Hypervisor)\n",
+  "provider": "Microsoft.EntityFrameworkCore.SqlServer",
+  "isolation": "Serializable",
+  "seed": {
+    "owners": 1,
+    "pets": 10,
+    "employees": 6,
+    "services": 1,
+    "records": 10,
+    "consultations": 100
+  },
+  "appointments_after_contention": 4,
+  "results": [
+    {
+      "scenario": "same_vet",
+      "round": 1,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 855.5474
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 787.58
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 855.2851
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 854.0351
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 855.6553
+        }
+      ]
+    },
+    {
+      "scenario": "same_pet",
+      "round": 1,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 4471.6972
+        },
+        {
+          "status": 200,
+          "saved": false,
+          "rejected": true,
+          "elapsed_ms": 4500.4214
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 4471.8481
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 4471.5561
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 4456.3345
+        }
+      ]
+    },
+    {
+      "scenario": "staggered_overlap",
+      "round": 1,
+      "contenders": 5,
+      "expected": 1,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2124.7074
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2123.4356
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2123.4436
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 2123.3791
+        },
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 2117.0861
+        }
+      ]
+    },
+    {
+      "scenario": "independent",
+      "round": 1,
+      "contenders": 5,
+      "expected": 5,
+      "stored": 1,
+      "overlaps": false,
+      "passed": false,
+      "responses": [
+        {
+          "status": 302,
+          "saved": true,
+          "rejected": false,
+          "elapsed_ms": 1107.901
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1106.7148
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1114.1143
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1116.2656
+        },
+        {
+          "status": 500,
+          "saved": false,
+          "rejected": false,
+          "elapsed_ms": 1106.6639
+        }
+      ]
+    }
+  ],
+  "passed": false
+}
