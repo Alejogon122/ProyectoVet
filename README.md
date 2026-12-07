@@ -106,7 +106,6 @@ Cada empleado inicia sesión con su correo y contraseña. El sistema abre autom�
 | Consultas y expedientes | Gestionar | Crear, consultar y editar | Sin acceso |
 | Medicamentos | Gestionar | Consultar | Sin acceso |
 | Empleados, especialidades y permisos | Gestionar | Sin acceso | Sin acceso |
-| Servicios de la clínica | Crear, consultar, editar y activar/desactivar | Sin acceso | Sin acceso |
 
 La eliminación de consultas y expedientes queda reservada al administrador. El personal veterinario puede consultar el historial clínico compartido de la clínica; únicamente la agenda de su panel se filtra por empleado. Los menús, botones y rutas HTTP usan la misma matriz de acceso, definida en `ProyectoVet/Security/RoleAccess.cs`.
 
@@ -139,7 +138,7 @@ Los identificadores enviados en URL o formularios se verifican contra el propiet
 
 Las contraseñas nuevas y los restablecimientos de propietarios se guardan con hash de ASP.NET Core Identity, compatible con el campo existente de 100 caracteres. Las contraseñas antiguas de propietarios se convierten a hash al iniciar sesión correctamente. Recepción puede restablecerlas desde **Propietarios → Editar**; dejar el campo vacío conserva la contraseña actual. Las cuentas existentes deben utilizar su acceso actual o solicitar un restablecimiento; crear otra cuenta no recupera sus mascotas.
 
-Las reglas de duración, horario y solapamiento se comparten con recepción en `Services/CitaRules.cs`. En SQL Server, la validación y el guardado de reservas y modificaciones usan una transacción serializable para proteger la comprobación de disponibilidad. Se ejecutó la prueba de contención real en SQL Server LocalDB: no se guardaron solapamientos, pero se detectaron respuestas HTTP 500 y fallos al reservar recursos independientes. La validación no está aprobada; ver [resultados y reproducción](performance/VALIDACION_SQL_Y_RENDIMIENTO.md). El proveedor en memoria no reproduce estos bloqueos.
+Las reglas de duración, horario y solapamiento se comparten con recepción en `Services/CitaRules.cs`. En SQL Server, la validación y el guardado de reservas y modificaciones usan una transacción serializable para proteger la comprobación de disponibilidad. La prueba de contención real en SQL Server sigue pendiente: el proveedor en memoria no reproduce bloqueos ni índices.
 
 Correspondencia con los requerimientos del propietario mencionados en la exposición:
 
@@ -162,7 +161,7 @@ Correspondencia con los requerimientos del propietario mencionados en la exposic
 
 Desactivar un servicio no elimina registros ni modifica citas. Cambiar su duración tampoco altera los horarios guardados; las nuevas reservas y reprogramaciones usan la duración vigente. El propietario debe seleccionar un servicio activo al reprogramar y puede cancelar una cita aunque su servicio esté inactivo. Las citas anteriores conservan `IdServicio = NULL` y se muestran como **Sin servicio asociado**. Recepción puede seguir registrando atenciones directas sin servicio; cuando selecciona uno, el servidor también aplica su duración. No se crean servicios, tarifas ni datos comerciales ficticios al iniciar.
 
-La aplicación usa `EnsureCreated`, que por sí solo no actualiza bases existentes. Por eso se agregó esta actualización versionada independiente de migraciones EF. Se verificó con SQL Server LocalDB en bases temporales: conservación de citas antiguas, ejecución repetida, creación desde el modelo EF, relación y restricciones de duración. Las bases temporales se eliminaron al terminar. La evaluación de reservas concurrentes está documentada por separado en el informe de validación.
+La aplicación usa `EnsureCreated`, que por sí solo no actualiza bases existentes. Por eso se agregó esta actualización versionada independiente de migraciones EF. Se verificó con SQL Server LocalDB en bases temporales: conservación de citas antiguas, ejecución repetida, creación desde el modelo EF, relación y restricciones de duración. Las bases temporales se eliminaron al terminar. Esta comprobación no sustituye la prueba pendiente de reservas concurrentes.
 
 ### Estados de las citas
 
@@ -183,8 +182,8 @@ Este cambio no modifica el esquema ni los estados de las citas existentes. Las p
 
 El control de transiciones de citas está implementado. La lista de trabajo restante es:
 
-1. Prueba de reservas simultáneas ejecutada y documentada: corregir el defecto de contención detectado y repetir hasta aprobar. No se modificó la lógica de producción en esta evaluación.
-2. Prueba de rendimiento con sesiones autenticadas ejecutada; consultar la evidencia y el cumplimiento del límite de cinco segundos en [el informe](performance/VALIDACION_SQL_Y_RENDIMIENTO.md). Su alcance son lecturas HTTP locales con datos sintéticos.
+1. Probar reservas simultáneas sobre SQL Server real y documentar el resultado.
+2. Repetir las pruebas de rendimiento con sesiones autenticadas y verificar el límite de cinco segundos.
 3. Actualizar la exposición y la documentación de requerimientos, historias de usuario y trazabilidad con las funcionalidades actuales y las evidencias de pruebas. Falta contrastar las definiciones completas de los 17 requerimientos; el guion de exposición solo identifica siete por número.
 4. Documentar el cambio de alcance que incorporó expedientes clínicos.
 5. Consolidar un registro de incidencias con correcciones y verificación posterior.
@@ -218,4 +217,4 @@ La cobertura de los perfiles se distribuye en:
 
 Las pruebas directas de controladores no ejecutan los filtros de autorización ni antiforgery; esa protección se comprueba con las pruebas HTTP. El proveedor en memoria tampoco comprueba índices, restricciones ni rendimiento de SQL Server.
 
-El informe de `performance/INFORME.md` conserva las mediciones históricas anteriores a la protección de rutas. La evaluación actual está en [performance/VALIDACION_SQL_Y_RENDIMIENTO.md](performance/VALIDACION_SQL_Y_RENDIMIENTO.md). El ejecutor `performance/SqlValidation` crea y elimina una base SQL temporal, prueba contención y luego inicia el medidor con sesiones independientes de administrador y propietario. Devuelve código distinto de cero ante fallos; conserva resultados JSON y muestras CSV. Para medir otra instancia local, `http_benchmark.py` exige las variables `VET_BENCH_EMAIL` y `VET_BENCH_PASSWORD`; `--include-owner` también exige `VET_BENCH_OWNER_EMAIL` y `VET_BENCH_OWNER_PASSWORD`. Las credenciales y las cookies no se guardan en los resultados.
+El informe de `performance/INFORME.md` corresponde a las mediciones anteriores a la protección de rutas. El script de rendimiento anónimo detectará ahora la redirección al login y se detendrá; para nuevas mediciones se necesita una sesión autenticada con los permisos correspondientes.
