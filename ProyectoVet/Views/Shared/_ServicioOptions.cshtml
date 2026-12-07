@@ -1,0 +1,6 @@
+@model ProyectoVet.Models.ViewModels.ServicioSelectorViewModel
+<option value="" selected="@(Model.IdServicio == 0)">Selecciona un servicio</option>
+@foreach (var service in Model.Servicios)
+{
+    <option value="@service.IdServicio" data-duration="@service.DuracionMinutos" selected="@(service.IdServicio == Model.IdServicio)">@service.NombreServicio (@service.DuracionMinutos min)</option>
+}

@@ -1,0 +1,23 @@
+@model ProyectoVet.Models.ViewModels.LoginPropietarioViewModel
+@{ ViewData["Title"] = "Acceso de propietarios"; }
+<section class="glass-card p-4 mx-auto" style="max-width: 32rem;" aria-labelledby="owner-login-title">
+    <p class="text-primary fw-semibold">Portal del propietario</p>
+    <h1 id="owner-login-title" class="h3">Iniciar sesión</h1>
+    <p class="text-muted">Consulta tus mascotas y organiza sus próximas citas.</p>
+    <form asp-action="LoginPropietario" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="CorreoElectronico" class="form-label"></label>
+            <input asp-for="CorreoElectronico" class="form-control" autocomplete="username" type="email" required />
+        </div>
+        <div class="mb-4">
+            <label asp-for="Contrasena" class="form-label"></label>
+            <input asp-for="Contrasena" class="form-control" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Entrar a mi portal</button>
+    </form>
+    <p class="mt-4 mb-2">¿Primera visita? <a asp-action="Registro">Crear una cuenta</a></p>
+    <p class="text-muted small">Si recepción ya registró tus datos, utiliza tu cuenta existente o solicita ayuda para acceder.</p>
+    <a asp-action="Login">Acceso del personal de la clínica</a>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

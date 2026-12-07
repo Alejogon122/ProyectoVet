@@ -8,6 +8,6 @@
         <dt class="col-sm-4">Correo electrónico</dt><dd class="col-sm-8 text-break">@Model.Correo</dd>
         <dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">@Model.Telefono</dd>
     </dl>
-    <p class="text-muted small mt-3">Para actualizar tus datos o cambiar tu rol, contacta al administrador.</p>
+    <p class="text-muted small mt-3">@(Model.Rol == RoleAccess.Propietario ? "Para actualizar tus datos, contacta a recepción." : "Para actualizar tus datos o cambiar tu rol, contacta al administrador.")</p>
     <a asp-action="Index" class="btn btn-outline-primary">Volver a mi panel</a>
 </section>

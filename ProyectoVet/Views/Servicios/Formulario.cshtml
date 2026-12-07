@@ -1,0 +1,39 @@
+@model ProyectoVet.Models.Servicio
+@{
+    var editing = Model.IdServicio > 0;
+    ViewData["Title"] = editing ? "Editar servicio" : "Registrar servicio";
+}
+<section class="glass-card p-4 mx-auto" style="max-width: 44rem;">
+    <h1 class="h3">@ViewData["Title"]</h1>
+    <p class="text-muted">Los propietarios verán el nombre, la descripción y la duración de los servicios activos.</p>
+    <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@(editing ? Model.IdServicio : (int?)null)" method="post">
+        @if (editing) { <input type="hidden" asp-for="IdServicio" /> }
+        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="NombreServicio" class="form-label"></label>
+            <input asp-for="NombreServicio" class="form-control" required maxlength="120" />
+            <span asp-validation-for="NombreServicio" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Descripcion" class="form-label"></label>
+            <textarea asp-for="Descripcion" class="form-control" rows="4" required maxlength="1000"></textarea>
+            <span asp-validation-for="Descripcion" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="DuracionMinutos" class="form-label"></label>
+            <input asp-for="DuracionMinutos" type="number" class="form-control" min="5" max="480" required />
+            <div class="form-text">Entre 5 y 480 minutos. Cambiar la duración no modifica los horarios de las citas ya guardadas.</div>
+            <span asp-validation-for="DuracionMinutos" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="Activo" class="form-check-input" />
+            <label asp-for="Activo" class="form-check-label"></label>
+        </div>
+        <p class="text-muted small">Al desactivar un servicio se retira del catálogo y de las nuevas reservas. Las citas existentes conservan su referencia.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Guardar servicio</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver al catálogo</a>
+        </div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

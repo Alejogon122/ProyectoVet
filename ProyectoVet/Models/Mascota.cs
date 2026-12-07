@@ -35,7 +35,7 @@ public partial class Mascota
     [StringLength(50, ErrorMessage = "El número de microchip no puede exceder 50 caracteres.")]
     public string? NumeroMicrochip { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un dueño responsable.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un propietario responsable.")]
     public int IdDueno { get; set; }
 
     public bool Activa { get; set; }

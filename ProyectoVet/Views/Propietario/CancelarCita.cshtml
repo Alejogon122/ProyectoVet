@@ -1,0 +1,11 @@
+@model ProyectoVet.Models.Cita
+@{ ViewData["Title"] = "Cancelar mi cita"; }
+<section class="glass-card p-4 mx-auto" style="max-width: 36rem;">
+    <h1 class="h3">Cancelar mi cita</h1>
+    <p>Vas a cancelar la cita de <strong>@Model.IdMascotaNavigation?.NombreMascota</strong> del <strong>@Model.FechaHoraInicio.ToString("dd/MM/yyyy HH:mm")</strong>.</p>
+    <p class="text-muted">El horario quedará disponible para otras reservas. La cita se conservará como cancelada en tu historial.</p>
+    <form asp-action="CancelarCita" asp-route-id="@Model.IdCita" method="post" class="d-flex flex-wrap gap-2">
+        <button class="btn btn-danger" type="submit">Confirmar cancelación</button>
+        <a asp-action="Citas" class="btn btn-outline-secondary">Conservar mi cita</a>
+    </form>
+</section>

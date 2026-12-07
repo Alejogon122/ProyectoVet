@@ -9,6 +9,12 @@ public partial class Cita
 {
     public int IdCita { get; set; }
 
+    [Range(1, int.MaxValue, ErrorMessage = "Selecciona un servicio válido.")]
+    public int? IdServicio { get; set; }
+
+    [ValidateNever]
+    public virtual Servicio? IdServicioNavigation { get; set; }
+
     [Required(ErrorMessage = "Debe seleccionar un paciente (mascota).")]
     [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un paciente válido.")]
     public int IdMascota { get; set; }

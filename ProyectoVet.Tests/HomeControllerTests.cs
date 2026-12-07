@@ -356,7 +356,7 @@ public class HomeControllerTests
             NumeroCedula = "4444444",
             Telefono = "5554444444",
             CorreoElectronico = "carlos@correo.com",
-            Contrasena = "pass456",
+            Contrasena = "pass45678",
             Activo = true
         };
 
@@ -372,10 +372,14 @@ public class HomeControllerTests
 
         controller.ModelState.Clear();
         var nuevoDueno = await context.Duenos.OrderByDescending(d => d.IdDueno).FirstAsync();
+        var passwordHash = nuevoDueno.Contrasena;
+        context.Entry(nuevoDueno).State = EntityState.Detached;
+        nuevoDueno.Contrasena = ""; // El formulario deja la clave vacía para conservarla.
         nuevoDueno.Nombre = "Carlos Actualizado";
         var editResult = await controller.Edit(nuevoDueno.IdDueno, nuevoDueno);
         Assert.IsType<RedirectToActionResult>(editResult);
         Assert.Equal("Carlos Actualizado", (await context.Duenos.FindAsync(nuevoDueno.IdDueno))!.Nombre);
+        Assert.Equal(passwordHash, (await context.Duenos.FindAsync(nuevoDueno.IdDueno))!.Contrasena);
 
         controller.ModelState.Clear();
         controller.ModelState.AddModelError("Nombre", "Nombre requerido");

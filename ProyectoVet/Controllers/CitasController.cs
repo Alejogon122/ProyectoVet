@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ProyectoVet.Data;
 using ProyectoVet.Models;
+using ProyectoVet.Services;
 
 namespace ProyectoVet.Controllers
 {
@@ -59,19 +60,21 @@ namespace ProyectoVet.Controllers
         // POST: Citas/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("IdCita,IdMascota,IdEmpleado,FechaHoraInicio,FechaHoraFin,EstadoCita,Motivo,Observaciones,FechaCreacion,CreadaPorEmpleadoId")] Cita cita)
+        public async Task<IActionResult> Create([Bind("IdServicio,IdMascota,IdEmpleado,FechaHoraInicio,FechaHoraFin,EstadoCita,Motivo,Observaciones,FechaCreacion,CreadaPorEmpleadoId")] Cita cita)
         {
-            await NormalizarYValidarCitaAsync(cita);
+            await using var transaction = await ProyectoVet.Services.CitaWriteScope.BeginAsync(_context);
+            await ProyectoVet.Services.CitaRules.ValidateAsync(_context, cita, ModelState);
 
             if (ModelState.IsValid)
             {
                 _context.Add(cita);
                 await _context.SaveChangesAsync();
+                if (transaction != null) await transaction.CommitAsync();
                 TempData["SuccessMessage"] = "¡La cita ha sido programada exitosamente!";
                 return RedirectToAction(nameof(Index));
             }
 
-            CargarCitasDropDowns(cita.IdMascota, cita.IdEmpleado, cita.CreadaPorEmpleadoId);
+            CargarCitasDropDowns(cita.IdMascota, cita.IdEmpleado, cita.CreadaPorEmpleadoId, cita.IdServicio);
             return View(cita);
         }
 
@@ -82,18 +85,21 @@ namespace ProyectoVet.Controllers
 
             var cita = await _context.Citas.FindAsync(id);
             if (cita == null) return NotFound();
-            CargarCitasDropDowns(cita.IdMascota, cita.IdEmpleado, cita.CreadaPorEmpleadoId);
+            CargarCitasDropDowns(cita.IdMascota, cita.IdEmpleado, cita.CreadaPorEmpleadoId, cita.IdServicio, cita.EstadoCita);
             return View(cita);
         }
 
         // POST: Citas/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("IdCita,IdMascota,IdEmpleado,FechaHoraInicio,FechaHoraFin,EstadoCita,Motivo,Observaciones,FechaCreacion,CreadaPorEmpleadoId")] Cita cita)
+        public async Task<IActionResult> Edit(int id, [Bind("IdCita,IdServicio,IdMascota,IdEmpleado,FechaHoraInicio,FechaHoraFin,EstadoCita,Motivo,Observaciones,FechaCreacion,CreadaPorEmpleadoId")] Cita cita)
         {
             if (id != cita.IdCita) return NotFound();
 
-            await NormalizarYValidarCitaAsync(cita);
+            await using var transaction = await ProyectoVet.Services.CitaWriteScope.BeginAsync(_context);
+            var previous = await _context.Citas.AsNoTracking().SingleOrDefaultAsync(c => c.IdCita == id);
+            if (previous == null) return NotFound();
+            await ProyectoVet.Services.CitaRules.ValidateAsync(_context, cita, ModelState);
 
             if (ModelState.IsValid)
             {
@@ -101,6 +107,7 @@ namespace ProyectoVet.Controllers
                 {
                     _context.Update(cita);
                     await _context.SaveChangesAsync();
+                    if (transaction != null) await transaction.CommitAsync();
                     TempData["SuccessMessage"] = "¡La cita ha sido actualizada exitosamente!";
                 }
                 catch (DbUpdateConcurrencyException)
@@ -111,7 +118,7 @@ namespace ProyectoVet.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            CargarCitasDropDowns(cita.IdMascota, cita.IdEmpleado, cita.CreadaPorEmpleadoId);
+            CargarCitasDropDowns(cita.IdMascota, cita.IdEmpleado, cita.CreadaPorEmpleadoId, cita.IdServicio, previous.EstadoCita);
             return View(cita);
         }
 
@@ -121,127 +128,14 @@ namespace ProyectoVet.Controllers
                 .Include(c => c.IdMascotaNavigation!)
                     .ThenInclude(m => m.IdDuenoNavigation)
                 .Include(c => c.IdEmpleadoNavigation)
-                .Include(c => c.CreadaPorEmpleado);
+                .Include(c => c.CreadaPorEmpleado).Include(c => c.IdServicioNavigation);
         }
 
-        private async Task NormalizarYValidarCitaAsync(Cita cita)
+        private void CargarCitasDropDowns(object? mascotaId = null, object? veterinarioId = null, object? creadorId = null, int? servicioId = null, string? estadoActual = null)
         {
-            cita.Motivo = string.IsNullOrWhiteSpace(cita.Motivo) ? "Consulta general" : cita.Motivo.Trim();
-            cita.Observaciones = string.IsNullOrWhiteSpace(cita.Observaciones) ? null : cita.Observaciones.Trim();
-
-            var estado = cita.EstadoCita?.Trim();
-            if (string.Equals(estado, "En Atención", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(estado, "En Atencion", StringComparison.OrdinalIgnoreCase))
-            {
-                cita.EstadoCita = "Confirmada";
-            }
-            else if (string.Equals(estado, "No asistió", StringComparison.OrdinalIgnoreCase))
-            {
-                cita.EstadoCita = "No asistio";
-            }
-            else if (!string.IsNullOrWhiteSpace(estado))
-            {
-                cita.EstadoCita = estado;
-            }
-            else
-            {
-                cita.EstadoCita = "Pendiente";
-            }
-
-            var estadosValidos = new[] { "Pendiente", "Confirmada", "Completada", "Cancelada", "No asistio" };
-            if (!estadosValidos.Contains(cita.EstadoCita))
-            {
-                ModelState.AddModelError(nameof(Cita.EstadoCita), "El estado de la cita debe ser Pendiente, Confirmada, Completada, Cancelada o No asistio.");
-            }
-
-            if (cita.FechaCreacion == default)
-            {
-                cita.FechaCreacion = DateTime.Now;
-            }
-
-            // Validaciones según restricciones de base de datos
-            // 1. Rango horario: Fin > Inicio
-            if (cita.FechaHoraFin <= cita.FechaHoraInicio)
-            {
-                ModelState.AddModelError(nameof(Cita.FechaHoraFin), "La hora de finalización debe ser posterior a la hora de inicio.");
-            }
-
-            // 2. Mismo día
-            if (cita.FechaHoraInicio.Date != cita.FechaHoraFin.Date)
-            {
-                ModelState.AddModelError(nameof(Cita.FechaHoraFin), "La cita debe iniciar y finalizar el mismo día.");
-            }
-
-            // 3. Duración: entre 5 y 480 minutos
-            var duracionMinutos = (cita.FechaHoraFin - cita.FechaHoraInicio).TotalMinutes;
-            if (duracionMinutos < 5 || duracionMinutos > 480)
-            {
-                ModelState.AddModelError(nameof(Cita.FechaHoraFin), "La duración de la cita debe estar entre 5 minutos y 8 horas (480 minutos).");
-            }
-
-            // 4. Día de atención: Lunes a Sábado
-            if (cita.FechaHoraInicio.DayOfWeek == DayOfWeek.Sunday)
-            {
-                ModelState.AddModelError(nameof(Cita.FechaHoraInicio), "La clínica no atiende los domingos. Debe agendar entre lunes y sábado.");
-            }
-
-            // 5. Horario de atención: 08:00 a 19:00
-            var horaInicio = cita.FechaHoraInicio.TimeOfDay;
-            var horaFin = cita.FechaHoraFin.TimeOfDay;
-            var horaApertura = new TimeSpan(8, 0, 0);
-            var horaCierre = new TimeSpan(19, 0, 0);
-
-            if (horaInicio < horaApertura || horaInicio >= horaCierre)
-            {
-                ModelState.AddModelError(nameof(Cita.FechaHoraInicio), "Las citas deben iniciar entre las 08:00 y las 18:59.");
-            }
-
-            if (horaFin > horaCierre)
-            {
-                ModelState.AddModelError(nameof(Cita.FechaHoraFin), "La cita no puede finalizar después de las 19:00.");
-            }
-
-            // 6. Conflicto de horario del Veterinario
-            if (cita.IdEmpleado > 0 && cita.EstadoCita != "Cancelada")
-            {
-                var solapamientoVeterinario = await _context.Citas.AnyAsync(c =>
-                    c.IdCita != cita.IdCita &&
-                    c.IdEmpleado == cita.IdEmpleado &&
-                    c.EstadoCita != "Cancelada" &&
-                    cita.FechaHoraInicio < c.FechaHoraFin &&
-                    cita.FechaHoraFin > c.FechaHoraInicio);
-
-                if (solapamientoVeterinario)
-                {
-                    ModelState.AddModelError(nameof(Cita.IdEmpleado), "El veterinario seleccionado ya tiene otra cita activa programada en ese horario.");
-                }
-            }
-
-            // 7. Conflicto de horario de la Mascota
-            if (cita.IdMascota > 0 && cita.EstadoCita != "Cancelada")
-            {
-                var solapamientoMascota = await _context.Citas.AnyAsync(c =>
-                    c.IdCita != cita.IdCita &&
-                    c.IdMascota == cita.IdMascota &&
-                    c.EstadoCita != "Cancelada" &&
-                    cita.FechaHoraInicio < c.FechaHoraFin &&
-                    cita.FechaHoraFin > c.FechaHoraInicio);
-
-                if (solapamientoMascota)
-                {
-                    ModelState.AddModelError(nameof(Cita.IdMascota), "La mascota seleccionada ya tiene otra cita activa programada en ese horario.");
-                }
-            }
-
-            // Remover referencias de navegación para evitar validaciones espurias
-            ModelState.Remove(nameof(Cita.IdEmpleadoNavigation));
-            ModelState.Remove(nameof(Cita.IdMascotaNavigation));
-            ModelState.Remove(nameof(Cita.CreadaPorEmpleado));
-            ModelState.Remove(nameof(Cita.Consulta));
-        }
-
-        private void CargarCitasDropDowns(object? mascotaId = null, object? veterinarioId = null, object? creadorId = null)
-        {
+            ViewBag.EstadosCita = CitaStates.AllowedStates(estadoActual)
+                .Select(state => new SelectListItem(state == CitaStates.NoAsistio ? "No asistió" : state, state))
+                .ToList();
             var mascotas = _context.Mascotas
                 .Include(m => m.IdDuenoNavigation)
                 .Where(m => m.Activa)
@@ -249,7 +143,7 @@ namespace ProyectoVet.Controllers
                 .Select(m => new
                 {
                     m.IdMascota,
-                    Descripcion = m.NombreMascota + " - " + m.ClaseAnimal + " (Dueño: " + (m.IdDuenoNavigation != null ? m.IdDuenoNavigation.Nombre + " " + m.IdDuenoNavigation.Apellidos : "Sin dueño") + ")"
+                    Descripcion = m.NombreMascota + " - " + m.ClaseAnimal + " (Propietario: " + (m.IdDuenoNavigation != null ? m.IdDuenoNavigation.Nombre + " " + m.IdDuenoNavigation.Apellidos : "Sin propietario") + ")"
                 })
                 .ToList();
 
@@ -277,6 +171,9 @@ namespace ProyectoVet.Controllers
             ViewBag.IdEmpleado = new SelectList(veterinarios, "IdEmpleado", "NombreCompleto", veterinarioId);
             ViewBag.CreadaPorEmpleadoId = new SelectList(empleados, "IdEmpleado", "NombreCompleto", creadorId);
 
+            ViewBag.Servicios = _context.Servicios.AsNoTracking()
+                .Where(s => s.Activo || s.IdServicio == servicioId)
+                .OrderBy(s => s.NombreServicio).ToList();
             ViewBag.NoHayMascotasActivas = mascotas.Count == 0;
             ViewBag.NoHayVeterinariosActivos = veterinarios.Count == 0;
         }

@@ -1,0 +1,16 @@
+@model ProyectoVet.Models.Cita
+@{ ViewData["Title"] = "Detalle de mi cita"; }
+<section class="glass-card p-4 mx-auto" style="max-width: 44rem;">
+    <h1 class="h3">Detalle de mi cita</h1>
+    <dl class="row mt-4">
+        <dt class="col-sm-4">Servicio</dt><dd class="col-sm-8">@(Model.IdServicioNavigation?.NombreServicio ?? "Sin servicio asociado")</dd>
+        <dt class="col-sm-4">Mascota</dt><dd class="col-sm-8">@Model.IdMascotaNavigation?.NombreMascota</dd>
+        <dt class="col-sm-4">Veterinario</dt><dd class="col-sm-8">@Model.IdEmpleadoNavigation?.Nombre @Model.IdEmpleadoNavigation?.Apellidos</dd>
+        <dt class="col-sm-4">Inicio</dt><dd class="col-sm-8">@Model.FechaHoraInicio.ToString("dd/MM/yyyy HH:mm")</dd>
+        <dt class="col-sm-4">Finalización</dt><dd class="col-sm-8">@Model.FechaHoraFin.ToString("dd/MM/yyyy HH:mm")</dd>
+        <dt class="col-sm-4">Estado</dt><dd class="col-sm-8">@Model.EstadoCita</dd>
+        <dt class="col-sm-4">Motivo</dt><dd class="col-sm-8 text-break">@Model.Motivo</dd>
+        <dt class="col-sm-4">Observaciones</dt><dd class="col-sm-8 text-break">@(Model.Observaciones ?? "Sin observaciones")</dd>
+    </dl>
+    <a asp-action="Citas" class="btn btn-outline-secondary">Volver a mis citas</a>
+</section>

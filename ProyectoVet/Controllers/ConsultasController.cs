@@ -116,7 +116,7 @@ namespace ProyectoVet.Controllers
                     e.IdExpediente,
                     Descripcion = e.IdMascotaNavigation == null
                         ? $"Exp. #{e.IdExpediente} - Mascota no disponible"
-                        : $"Exp. #{e.IdExpediente} - {e.IdMascotaNavigation.NombreMascota} ({e.IdMascotaNavigation.ClaseAnimal} - Dueño: {(e.IdMascotaNavigation.IdDuenoNavigation != null ? $"{e.IdMascotaNavigation.IdDuenoNavigation.Nombre} {e.IdMascotaNavigation.IdDuenoNavigation.Apellidos}" : "Sin dueño")})"
+                        : $"Exp. #{e.IdExpediente} - {e.IdMascotaNavigation.NombreMascota} ({e.IdMascotaNavigation.ClaseAnimal} - Propietario: {(e.IdMascotaNavigation.IdDuenoNavigation != null ? $"{e.IdMascotaNavigation.IdDuenoNavigation.Nombre} {e.IdMascotaNavigation.IdDuenoNavigation.Apellidos}" : "Sin propietario")})"
                 })
                 .ToList();
 

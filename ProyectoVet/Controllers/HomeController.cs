@@ -31,6 +31,7 @@ namespace ProyectoVet.Controllers
             var hoy = DateTime.Today;
             var finHoy = hoy.AddDays(1).AddTicks(-1);
             var role = HttpContext == null ? "" : RoleAccess.CurrentRole(User);
+            if (role == RoleAccess.Propietario) return RedirectToAction("Index", "Propietario");
             var citas = _context.Citas.AsNoTracking().AsQueryable();
             if (role == RoleAccess.Veterinario)
             {
@@ -65,6 +66,16 @@ namespace ProyectoVet.Controllers
         public async Task<IActionResult> Perfil()
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return Challenge();
+            if (RoleAccess.CurrentRole(User) == RoleAccess.Propietario)
+            {
+                var owner = await _context.Duenos.AsNoTracking().Where(d => d.IdDueno == id && d.Activo)
+                    .Select(d => new PerfilViewModel
+                    {
+                        Nombre = d.Nombre + " " + d.Apellidos, Correo = d.CorreoElectronico,
+                        Telefono = d.Telefono, Rol = RoleAccess.Propietario
+                    }).SingleOrDefaultAsync();
+                return owner == null ? NotFound() : View(owner);
+            }
             var perfil = await _context.Empleados.AsNoTracking().Where(e => e.IdEmpleado == id && e.Activo)
                 .Select(e => new PerfilViewModel
                 {

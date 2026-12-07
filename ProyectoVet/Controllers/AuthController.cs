@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using ProyectoVet.Security;
+using ProyectoVet.Models;
+using ProyectoVet.Models.ViewModels;
 
 namespace ProyectoVet.Controllers
 {
@@ -27,6 +29,78 @@ namespace ProyectoVet.Controllers
             }
 
             return View();
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult LoginPropietario()
+        {
+            if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "Home");
+            return View(new LoginPropietarioViewModel());
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LoginPropietario(LoginPropietarioViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+            var correo = model.CorreoElectronico.Trim().ToLowerInvariant();
+            var owner = await _context.Duenos.SingleOrDefaultAsync(d => d.CorreoElectronico.ToLower() == correo && d.Activo);
+            if (owner == null || !OwnerPasswords.Verify(owner, model.Contrasena))
+            {
+                ModelState.AddModelError(string.Empty, "Credenciales inválidas o el usuario está inactivo.");
+                return View(model);
+            }
+            // Actualiza cuentas antiguas sin modificar ni vincular otros propietarios.
+            if (!owner.Contrasena.StartsWith("AQAAAA", StringComparison.Ordinal))
+            {
+                owner.Contrasena = OwnerPasswords.Hash(owner, model.Contrasena);
+                await _context.SaveChangesAsync();
+            }
+            HttpContext.Session.Clear();
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+                EmployeeCookieEvents.CreateOwnerPrincipal(owner.IdDueno, owner.Nombre + " " + owner.Apellidos));
+            return RedirectToAction("Index", "Propietario");
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult Registro()
+        {
+            if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "Home");
+            return View(new RegistroPropietarioViewModel());
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Registro(RegistroPropietarioViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+            var correo = model.CorreoElectronico.Trim().ToLowerInvariant();
+            var cedula = model.NumeroCedula.Trim();
+            if (await _context.Duenos.AnyAsync(d => d.CorreoElectronico.ToLower() == correo || d.NumeroCedula == cedula))
+            {
+                ModelState.AddModelError(string.Empty, "Ya existe un propietario con ese correo o cédula. Inicia sesión o contacta a recepción para recuperar el acceso.");
+                return View(model);
+            }
+            var owner = new Dueno
+            {
+                Nombre = model.Nombre.Trim(), Apellidos = model.Apellidos.Trim(), NumeroCedula = cedula,
+                Telefono = model.Telefono.Trim(), CorreoElectronico = correo,
+                Activo = true, FechaRegistro = DateTime.Now
+            };
+            owner.Contrasena = OwnerPasswords.Hash(owner, model.Contrasena);
+            _context.Duenos.Add(owner);
+            try { await _context.SaveChangesAsync(); }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "No se pudo crear la cuenta. Comprueba que el correo y la cédula no estén registrados.");
+                return View(model);
+            }
+            TempData["InfoMessage"] = "Cuenta creada. Ya puedes iniciar sesión como propietario.";
+            return RedirectToAction(nameof(LoginPropietario));
         }
 
         [HttpPost]

@@ -26,6 +26,7 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<VeterinariaContext>();
 
     context.Database.EnsureCreated();
+    await ServiciosSchema.EnsureAsync(context);
 
     string[] rolesPredeterminados = RoleAccess.Roles;
     foreach (var nombreRol in rolesPredeterminados)

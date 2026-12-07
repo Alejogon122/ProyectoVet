@@ -1,0 +1,32 @@
+@model List<ProyectoVet.Models.ViewModels.VeterinarioPropietarioViewModel>
+@{
+    ViewData["Title"] = "Veterinarios y especialidades";
+    var specialties = ViewBag.Especialidades as List<ProyectoVet.Models.Especialidade> ?? new();
+}
+<h1 class="h3 mb-3">Veterinarios y especialidades</h1>
+<p class="text-muted">Consulta el equipo activo y las especialidades registradas.</p>
+<a asp-action="Servicios" class="btn btn-outline-primary mb-3">Ver servicios disponibles</a>
+@if (Model.Count == 0) { <div class="alert alert-info">No hay veterinarios disponibles actualmente.</div> }
+<div class="row g-3">
+@foreach (var vet in Model)
+{
+    <div class="col-md-6 col-xl-4"><article class="glass-card p-4 h-100">
+        <h2 class="h4 text-break">@vet.Nombre</h2>
+        <p class="fw-semibold">@(vet.Especialidad ?? "Especialidad no registrada")</p>
+        @if (!string.IsNullOrWhiteSpace(vet.Descripcion)) { <p>@vet.Descripcion</p> }
+        <a asp-action="Disponibilidad" asp-route-idEmpleado="@vet.IdEmpleado" class="btn btn-outline-primary">Consultar horarios</a>
+    </article></div>
+}
+</div>
+<section class="glass-card p-4 mt-4">
+    <h2 class="h4">Áreas de atención registradas</h2>
+    <p class="text-muted">Estas son las especialidades registradas de la clínica.</p>
+    @if (specialties.Count == 0) { <p>No hay especialidades registradas todavía.</p> }
+    <dl class="mb-0">
+    @foreach (var specialty in specialties)
+    {
+        <dt class="text-break">@specialty.NombreEspecialidad</dt>
+        <dd class="text-break">@(specialty.Descripcion ?? "Consulta los detalles con la clínica.")</dd>
+    }
+    </dl>
+</section>

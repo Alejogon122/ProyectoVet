@@ -13,26 +13,26 @@
     <!-- Orbes ambientales que refractan luz y color a través del vidrio -->
 
     <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg glass-navbar mb-4">
+        <nav class="navbar navbar-expand-xl navbar-light glass-navbar mb-4">
             <div class="container">
-                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="@(User.Identity?.IsAuthenticated == true ? "Home" : "Auth")" asp-action="@(User.Identity?.IsAuthenticated == true ? "Index" : "Login")">
                     <span class="rounded-3 bg-primary bg-opacity-10 p-2 me-2 d-inline-flex align-items-center justify-content-center text-primary" style="width: 38px; height: 38px; border: 1px solid rgba(var(--bs-primary-rgb), 0.2);">
                         <i class="bi bi-heart-pulse-fill fs-5"></i>
                     </span>
                     <span>Proyecto<span class="text-primary">Vet</span></span>
                 </a>
                 <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Abrir menú de navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarContent">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3 gap-1">
                         <partial name="_RoleNavigation" />
                     </ul>
 
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+                        <ul class="navbar-nav ms-auto mb-2 mb-xl-0 align-items-xl-center">
                             <li class="nav-item me-2 text-dark fw-semibold">
                                 <span class="d-inline-flex align-items-center gap-2">
                                     <i class="bi bi-person-circle text-primary"></i>
@@ -51,8 +51,9 @@
                     }
                     else
                     {
-                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <ul class="navbar-nav ms-auto mb-2 mb-xl-0">
                             <li class="nav-item">
+                                <a class="btn btn-outline-primary btn-sm me-2" asp-controller="Auth" asp-action="LoginPropietario">Propietarios</a>
                                 <a class="btn btn-primary btn-sm" asp-controller="Auth" asp-action="Login">
                                     <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión
                                 </a>

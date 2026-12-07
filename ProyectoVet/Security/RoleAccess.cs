@@ -12,6 +12,9 @@ public static class RoleAccess
     public const string Veterinario = "Veterinario";
     public const string Secretaria = "Secretaria";
     public const string Recepcionista = "Recepcionista";
+    public const string Propietario = "Propietario";
+    public const string AccountTypeClaim = "TipoCuenta";
+    // Solo roles de empleados: los propietarios se autentican desde Duenos.
     public static readonly string[] Roles = [Administrador, Veterinario, Secretaria, Recepcionista];
 
     public static string Normalize(string? role) => role == Recepcionista ? Secretaria : role ?? "";
@@ -20,9 +23,21 @@ public static class RoleAccess
     // Una misma matriz controla el acceso HTTP y las opciones visibles de la interfaz.
     public static bool CanAccess(ClaimsPrincipal user, string controller, string action)
     {
-        if (controller == "Auth" && action is "Login" or "AccessDenied") return true;
+        if (controller == "Auth" && action is "Login" or "AccessDenied" or "LoginPropietario" or "Registro") return true;
         if (user.Identity?.IsAuthenticated != true) return false;
         var role = CurrentRole(user);
+        if (role == Propietario)
+        {
+            if (user.FindFirstValue(AccountTypeClaim) != Propietario) return false;
+            return controller switch
+            {
+                "Auth" => action == "Logout",
+                "Home" => action is "Index" or "Perfil" or "Privacy",
+                "Propietario" => action is "Index" or "Mascotas" or "Veterinarios" or "Servicios" or "Disponibilidad"
+                    or "Citas" or "DetalleCita" or "Reservar" or "EditarCita" or "CancelarCita",
+                _ => false
+            };
+        }
         if (role is not (Administrador or Veterinario or Secretaria)) return false;
         if (controller == "Auth") return action == "Logout";
         if (controller == "Home") return action is "Index" or "Privacy" or "Perfil";
@@ -31,7 +46,7 @@ public static class RoleAccess
         if (!crud) return false;
         return controller switch
         {
-            "Empleadoes" or "Permisoes" or "Especialidades" => role == Administrador,
+            "Empleadoes" or "Permisoes" or "Especialidades" or "Servicios" => role == Administrador,
             "Dueno" or "Mascotas" or "Citas" => role is Administrador or Secretaria || read,
             "Consultas" or "ExpedientesClinicoes" => role == Administrador ||
                 role == Veterinario && action != "Delete",

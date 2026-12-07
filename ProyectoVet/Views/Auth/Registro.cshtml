@@ -1,0 +1,22 @@
+@model ProyectoVet.Models.ViewModels.RegistroPropietarioViewModel
+@{ ViewData["Title"] = "Crear cuenta de propietario"; }
+<section class="glass-card p-4 mx-auto" style="max-width: 44rem;" aria-labelledby="registration-title">
+    <p class="text-primary fw-semibold">Portal del propietario</p>
+    <h1 id="registration-title" class="h3">Crear mi cuenta</h1>
+    <p class="text-muted">Registra tus datos para gestionar las citas de tus mascotas.</p>
+    <form asp-action="Registro" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-sm-6"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" autocomplete="given-name" required maxlength="50" /></div>
+            <div class="col-sm-6"><label asp-for="Apellidos" class="form-label"></label><input asp-for="Apellidos" class="form-control" autocomplete="family-name" required maxlength="80" /></div>
+            <div class="col-sm-6"><label asp-for="NumeroCedula" class="form-label"></label><input asp-for="NumeroCedula" class="form-control" required maxlength="20" /></div>
+            <div class="col-sm-6"><label asp-for="Telefono" class="form-label"></label><input asp-for="Telefono" class="form-control" autocomplete="tel" type="tel" required maxlength="20" /></div>
+            <div class="col-12"><label asp-for="CorreoElectronico" class="form-label"></label><input asp-for="CorreoElectronico" class="form-control" autocomplete="email" type="email" required maxlength="254" /></div>
+            <div class="col-sm-6"><label asp-for="Contrasena" class="form-label"></label><input asp-for="Contrasena" class="form-control" autocomplete="new-password" required /><div class="form-text">Al menos 8 caracteres.</div></div>
+            <div class="col-sm-6"><label asp-for="ConfirmarContrasena" class="form-label"></label><input asp-for="ConfirmarContrasena" class="form-control" autocomplete="new-password" required /></div>
+        </div>
+        <button class="btn btn-primary mt-4" type="submit">Crear cuenta</button>
+        <a asp-action="LoginPropietario" class="btn btn-outline-secondary mt-4">Ya tengo una cuenta</a>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

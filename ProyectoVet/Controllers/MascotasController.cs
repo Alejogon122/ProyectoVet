@@ -51,7 +51,7 @@ namespace ProyectoVet.Controllers
 
             if (!HayDuenosActivos())
             {
-                ModelState.AddModelError(string.Empty, "No hay dueños activos registrados. Debe registrar y activar al menos un dueño antes de crear una mascota.");
+                ModelState.AddModelError(string.Empty, "No hay propietarios activos registrados. Debe registrar y activar al menos un propietario antes de crear una mascota.");
             }
 
             await ValidarMicrochipUnicoAsync(mascota);
@@ -90,7 +90,7 @@ namespace ProyectoVet.Controllers
 
             if (!HayDuenosActivos())
             {
-                ModelState.AddModelError(string.Empty, "No hay dueños activos registrados. Debe registrar y activar al menos un dueño antes de actualizar una mascota.");
+                ModelState.AddModelError(string.Empty, "No hay propietarios activos registrados. Debe registrar y activar al menos un propietario antes de actualizar una mascota.");
             }
 
             await ValidarMicrochipUnicoAsync(mascota);
@@ -204,7 +204,7 @@ namespace ProyectoVet.Controllers
             ViewBag.NoHayDuenosActivos = noHayDuenosActivos;
             if (noHayDuenosActivos)
             {
-                ViewBag.MensajeDuenosActivos = "No hay dueños activos registrados. Debe registrar y activar un dueño antes de crear una mascota.";
+                ViewBag.MensajeDuenosActivos = "No hay propietarios activos registrados. Debe registrar y activar un propietario antes de crear una mascota.";
             }
         }
 

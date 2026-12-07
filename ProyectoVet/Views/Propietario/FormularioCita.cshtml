@@ -1,0 +1,35 @@
+@model ProyectoVet.Models.ViewModels.CitaPropietarioViewModel
+@{
+    int? citaId = ViewBag.CitaId;
+    var action = citaId.HasValue ? "EditarCita" : "Reservar";
+    ViewData["Title"] = citaId.HasValue ? "Modificar mi cita" : "Reservar una cita";
+}
+<section class="glass-card p-4 mx-auto" style="max-width: 48rem;">
+    <h1 class="h3">@ViewData["Title"]</h1>
+    <p class="text-muted">Atendemos de lunes a sábado, de 08:00 a 19:00. La duración depende del servicio elegido. Todos los horarios corresponden a la hora de la clínica.</p>
+    <a asp-action="Disponibilidad" class="d-inline-block mb-3">Consultar horarios disponibles</a>
+    @if (Model.Mascotas.Count == 0) { <div class="alert alert-info">Necesitas una mascota activa. Contacta a recepción para registrarla o asociarla a tu cuenta.</div> }
+    @if (Model.Veterinarios.Count == 0) { <div class="alert alert-info">No hay veterinarios activos para reservar.</div> }
+    @if (Model.Servicios.Count == 0) { <div class="alert alert-info">No hay servicios disponibles. Contacta a recepción.</div> }
+    @if (citaId.HasValue && !Model.Servicios.Any(s => s.IdServicio == Model.IdServicio)) { <div class="alert alert-info">Selecciona un servicio activo para reprogramar esta cita. Puedes cancelarla sin cambiar el servicio.</div> }
+    <form asp-action="@action" asp-route-id="@citaId" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-12"><label asp-for="IdServicio" class="form-label"></label><select asp-for="IdServicio" class="form-select" required data-service-select><partial name="_ServicioOptions" model="new ProyectoVet.Models.ViewModels.ServicioSelectorViewModel(Model.Servicios, Model.IdServicio)" /></select><p class="form-text" data-service-duration>La hora de finalización se calcula con la duración del servicio.</p></div>
+            <div class="col-md-6"><label asp-for="IdMascota" class="form-label"></label><select asp-for="IdMascota" asp-items="Model.Mascotas" class="form-select" required><option value="">Selecciona tu mascota</option></select></div>
+            <div class="col-md-6"><label asp-for="IdEmpleado" class="form-label"></label><select asp-for="IdEmpleado" asp-items="Model.Veterinarios" class="form-select" required><option value="">Selecciona un veterinario</option></select></div>
+            <div class="col-md-6"><label asp-for="FechaHoraInicio" class="form-label"></label><input asp-for="FechaHoraInicio" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" required /></div>
+            <div class="col-md-6"><label asp-for="FechaHoraFin" class="form-label"></label><input asp-for="FechaHoraFin" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" readonly aria-describedby="end-help" /><div id="end-help" class="form-text">Se calcula automáticamente al seleccionar el servicio y la hora de inicio.</div></div>
+            <div class="col-12"><label asp-for="Motivo" class="form-label"></label><input asp-for="Motivo" class="form-control" maxlength="300" required /></div>
+            <div class="col-12"><label asp-for="Observaciones" class="form-label"></label><textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="500"></textarea></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button class="btn btn-primary" type="submit" disabled="@(Model.Mascotas.Count == 0 || Model.Veterinarios.Count == 0 || Model.Servicios.Count == 0)">@(citaId.HasValue ? "Guardar cambios" : "Reservar cita")</button>
+            <a asp-action="Citas" class="btn btn-outline-secondary">Volver a mis citas</a>
+        </div>
+    </form>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/servicios-cita.js" asp-append-version="true"></script>
+}

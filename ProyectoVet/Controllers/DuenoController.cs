@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProyectoVet.Data;
 using ProyectoVet.Models;
+using ProyectoVet.Security;
 
 namespace ProyectoVet.Controllers
 {
@@ -42,11 +43,16 @@ namespace ProyectoVet.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Nombre,Apellidos,NumeroCedula,Telefono,TelefonoOpcional,CorreoElectronico,Contrasena,Activo")] Dueno dueno)
         {
+            await ValidateAccountAsync(dueno);
+            if (string.IsNullOrWhiteSpace(dueno.Contrasena) || dueno.Contrasena.Length < 8 || dueno.Contrasena.Length > 100)
+                ModelState.AddModelError(nameof(dueno.Contrasena), "La contraseña debe tener entre 8 y 100 caracteres.");
             if (ModelState.IsValid)
             {
+                dueno.Contrasena = OwnerPasswords.Hash(dueno, dueno.Contrasena);
+                dueno.FechaRegistro = DateTime.Now;
                 _context.Add(dueno);
                 await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = $"¡El dueño '{dueno.Nombre} {dueno.Apellidos}' ha sido registrado exitosamente!";
+                TempData["SuccessMessage"] = $"¡El propietario '{dueno.Nombre} {dueno.Apellidos}' ha sido registrado exitosamente!";
                 return RedirectToAction(nameof(Index));
             }
             return View(dueno);
@@ -57,8 +63,9 @@ namespace ProyectoVet.Controllers
         {
             if (id == null) return NotFound();
 
-            var dueno = await _context.Duenos.FindAsync(id);
+            var dueno = await _context.Duenos.AsNoTracking().SingleOrDefaultAsync(d => d.IdDueno == id);
             if (dueno == null) return NotFound();
+            dueno.Contrasena = "";
             return View(dueno);
         }
 
@@ -69,13 +76,27 @@ namespace ProyectoVet.Controllers
         {
             if (id != dueno.IdDueno) return NotFound();
 
+            var existing = await _context.Duenos.FindAsync(id);
+            if (existing == null) return NotFound();
+            await ValidateAccountAsync(dueno);
+            if (string.IsNullOrWhiteSpace(dueno.Contrasena)) ModelState.Remove(nameof(dueno.Contrasena));
+            else if (dueno.Contrasena.Length < 8 || dueno.Contrasena.Length > 100)
+                ModelState.AddModelError(nameof(dueno.Contrasena), "La contraseña debe tener entre 8 y 100 caracteres.");
             if (ModelState.IsValid)
             {
                 try
                 {
-                    _context.Update(dueno);
+                    existing.Nombre = dueno.Nombre;
+                    existing.Apellidos = dueno.Apellidos;
+                    existing.NumeroCedula = dueno.NumeroCedula;
+                    existing.Telefono = dueno.Telefono;
+                    existing.TelefonoOpcional = dueno.TelefonoOpcional;
+                    existing.CorreoElectronico = dueno.CorreoElectronico;
+                    existing.Activo = dueno.Activo;
+                    if (!string.IsNullOrWhiteSpace(dueno.Contrasena))
+                        existing.Contrasena = OwnerPasswords.Hash(existing, dueno.Contrasena);
                     await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = $"¡Los datos del dueño '{dueno.Nombre} {dueno.Apellidos}' han sido actualizados exitosamente!";
+                    TempData["SuccessMessage"] = $"¡Los datos del propietario '{dueno.Nombre} {dueno.Apellidos}' han sido actualizados exitosamente!";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -115,6 +136,15 @@ namespace ProyectoVet.Controllers
         private bool DuenoExists(int id)
         {
             return _context.Duenos.Any(e => e.IdDueno == id);
+        }
+
+        private async Task ValidateAccountAsync(Dueno dueno)
+        {
+            dueno.CorreoElectronico = dueno.CorreoElectronico?.Trim().ToLowerInvariant() ?? "";
+            dueno.NumeroCedula = dueno.NumeroCedula?.Trim() ?? "";
+            if (await _context.Duenos.AnyAsync(d => d.IdDueno != dueno.IdDueno &&
+                (d.CorreoElectronico.ToLower() == dueno.CorreoElectronico || d.NumeroCedula == dueno.NumeroCedula)))
+                ModelState.AddModelError(string.Empty, "Ya existe un propietario con ese correo o cédula.");
         }
     }
 }

@@ -1,0 +1,35 @@
+@model ProyectoVet.Models.ViewModels.DisponibilidadPropietarioViewModel
+@{ ViewData["Title"] = "Horarios disponibles"; }
+<section class="glass-card p-4 mb-4">
+    <h1 class="h3">Buscar un horario</h1>
+    <p class="text-muted">Consulta horarios para tu mascota y el veterinario elegido. La disponibilidad se comprueba nuevamente al reservar.</p>
+    <form asp-action="Disponibilidad" method="get" data-availability-search>
+        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+        <div class="row g-3 align-items-end">
+            <div class="col-12"><label asp-for="IdServicio" class="form-label"></label><select asp-for="IdServicio" class="form-select" required data-service-select><partial name="_ServicioOptions" model="new ProyectoVet.Models.ViewModels.ServicioSelectorViewModel(Model.Servicios, Model.IdServicio)" /></select><p class="form-text" data-service-duration>Duración del servicio: @Model.Duracion minutos.</p></div>
+            <div class="col-md-6"><label asp-for="IdMascota" class="form-label">Mascota</label><select asp-for="IdMascota" asp-items="Model.Mascotas" class="form-select" required><option value="">Selecciona tu mascota</option></select></div>
+            <div class="col-md-6"><label asp-for="IdEmpleado" class="form-label">Veterinario</label><select asp-for="IdEmpleado" asp-items="Model.Veterinarios" class="form-select" required><option value="">Selecciona un veterinario</option></select></div>
+            <div class="col-sm-6 col-md-4"><label asp-for="Fecha" class="form-label">Fecha</label><input asp-for="Fecha" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" required /></div>
+            <div class="col-sm-6 col-md-4"><button class="btn btn-primary w-100" type="submit" disabled="@(Model.Servicios.Count == 0)">Buscar horarios</button></div>
+        </div>
+    </form>
+</section>
+<p class="alert alert-info" role="status" data-availability-stale hidden>Los criterios cambiaron. Pulsa Buscar horarios para actualizar los resultados.</p>
+<section data-availability-results>
+<h2 class="h4 mb-3">Horarios para el @Model.Fecha.ToString("dd/MM/yyyy")</h2>
+<p class="text-muted small">Hora de la clínica. Se muestran inicios cada 15 minutos, con una duración de @Model.Duracion minutos.</p>
+@if (Model.Horarios.Count == 0)
+{
+    <div class="alert alert-info">No hay horarios para los criterios seleccionados. Revisa los datos o busca otra fecha.</div>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2">
+    @foreach (var slot in Model.Horarios)
+    {
+        <a asp-action="Reservar" asp-route-idMascota="@Model.IdMascota" asp-route-idEmpleado="@Model.IdEmpleado" asp-route-inicio="@slot.ToString("yyyy-MM-ddTHH:mm")" asp-route-idServicio="@Model.IdServicio" class="btn btn-outline-primary" aria-label="Reservar a las @slot.ToString("HH:mm")">@slot.ToString("HH:mm")</a>
+    }
+    </div>
+}
+</section>
+@section Scripts { <script src="~/js/servicios-cita.js" asp-append-version="true"></script> }

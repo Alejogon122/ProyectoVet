@@ -1,0 +1,26 @@
+@model List<ProyectoVet.Models.Servicio>
+@{ ViewData["Title"] = "Servicios de la clínica"; }
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <h1 class="h3 mb-0">Servicios de la clínica</h1>
+    <a asp-action="Create" class="btn btn-primary">Registrar servicio</a>
+</div>
+<p class="text-muted">Publica los servicios que los propietarios pueden reservar. Su duración determina el tiempo reservado en la agenda.</p>
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Todavía no hay servicios registrados. Crea el primero para habilitar las reservas del portal.</div>
+}
+else
+{
+    <div class="row g-3">
+    @foreach (var service in Model)
+    {
+        <div class="col-md-6"><article class="glass-card p-4 h-100">
+            <h2 class="h5 text-break">@service.NombreServicio</h2>
+            <p class="text-break" style="white-space: pre-line;">@service.Descripcion</p>
+            <p class="mb-1">Duración estimada: <strong>@service.DuracionMinutos minutos</strong></p>
+            <p>Estado: <strong>@(service.Activo ? "Activo" : "Inactivo")</strong></p>
+            <a asp-action="Edit" asp-route-id="@service.IdServicio" class="btn btn-outline-primary">Editar servicio</a>
+        </article></div>
+    }
+    </div>
+}

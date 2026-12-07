@@ -1,12 +1,13 @@
 @model ProyectoVet.Models.Dueno
 
 @{
-    ViewData["Title"] = "Editar Dueño";
+    ViewData["Title"] = "Editar Propietario";
 }
 
 <h1>@ViewData["Title"]</h1>
 
 <form asp-action="Edit" method="post">
+    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
     <input type="hidden" asp-for="IdDueno" />
     <div class="form-group">
         <label asp-for="Nombre"></label>
@@ -40,7 +41,8 @@
     </div>
     <div class="form-group">
         <label asp-for="Contrasena"></label>
-        <input asp-for="Contrasena" class="form-control" />
+        <input name="Contrasena" id="Contrasena" type="password" value="" autocomplete="new-password" class="form-control" minlength="8" maxlength="100" />
+        <div class="form-text">Deja este campo vacío para conservar la contraseña. Completa una nueva para restablecer el acceso del propietario.</div>
         <span asp-validation-for="Contrasena" class="text-danger"></span>
     </div>
     <div class="form-check">

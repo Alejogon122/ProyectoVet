@@ -180,7 +180,7 @@ namespace ProyectoVet.Controllers
                 .Select(m => new
                 {
                     m.IdMascota,
-                    Descripcion = m.NombreMascota + " - " + m.ClaseAnimal + " (Dueño: " + (m.IdDuenoNavigation != null ? m.IdDuenoNavigation.Nombre + " " + m.IdDuenoNavigation.Apellidos : "Sin dueño") + ")"
+                    Descripcion = m.NombreMascota + " - " + m.ClaseAnimal + " (Propietario: " + (m.IdDuenoNavigation != null ? m.IdDuenoNavigation.Nombre + " " + m.IdDuenoNavigation.Apellidos : "Sin propietario") + ")"
                 })
                 .ToList();
 

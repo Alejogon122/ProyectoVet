@@ -1,0 +1,8 @@
+@model List<ProyectoVet.Models.Cita>
+@{ ViewData["Title"] = "Mis citas"; }
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <h1 class="h3 mb-0">Mis citas</h1><a asp-action="Disponibilidad" class="btn btn-primary">Reservar una cita</a>
+</div>
+<p class="text-muted">Puedes modificar o cancelar citas futuras pendientes o confirmadas. Las citas canceladas se conservan en tu historial.</p>
+@if (Model.Count == 0) { <div class="alert alert-info">Aún no tienes citas registradas.</div> }
+else { <partial name="_Citas" model="Model" /> }

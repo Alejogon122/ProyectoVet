@@ -16,6 +16,24 @@ public sealed class EmployeeCookieEvents(VeterinariaContext database) : CookieAu
             return;
         }
 
+        if (context.Principal?.FindFirstValue(RoleAccess.AccountTypeClaim) == RoleAccess.Propietario)
+        {
+            var owner = await database.Duenos.AsNoTracking()
+                .Where(d => d.IdDueno == id && d.Activo)
+                .Select(d => new { Name = d.Nombre + " " + d.Apellidos }).SingleOrDefaultAsync();
+            if (owner == null)
+            {
+                await RejectAsync(context);
+                return;
+            }
+            if (context.Principal.Identity?.Name != owner.Name || RoleAccess.CurrentRole(context.Principal) != RoleAccess.Propietario)
+            {
+                context.ReplacePrincipal(CreateOwnerPrincipal(id, owner.Name));
+                context.ShouldRenew = true;
+            }
+            return;
+        }
+
         var employee = await database.Empleados.AsNoTracking()
             .Where(e => e.IdEmpleado == id && e.Activo)
             .Select(e => new { Name = e.Nombre + " " + e.Apellidos, Role = e.IdRolNavigation.NombreRol })
@@ -39,6 +57,14 @@ public sealed class EmployeeCookieEvents(VeterinariaContext database) : CookieAu
             new Claim(ClaimTypes.NameIdentifier, id.ToString()),
             new Claim(ClaimTypes.Name, name),
             new Claim(ClaimTypes.Role, RoleAccess.Normalize(role))
+        ], CookieAuthenticationDefaults.AuthenticationScheme));
+
+    public static ClaimsPrincipal CreateOwnerPrincipal(int id, string name) => new(
+        new ClaimsIdentity([
+            new Claim(ClaimTypes.NameIdentifier, id.ToString()),
+            new Claim(ClaimTypes.Name, name),
+            new Claim(ClaimTypes.Role, RoleAccess.Propietario),
+            new Claim(RoleAccess.AccountTypeClaim, RoleAccess.Propietario)
         ], CookieAuthenticationDefaults.AuthenticationScheme));
 
     private static async Task RejectAsync(CookieValidatePrincipalContext context)

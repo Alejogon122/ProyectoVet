@@ -1,0 +1,21 @@
+@model List<ProyectoVet.Models.Cita>
+<div class="row g-3">
+@foreach (var cita in Model)
+{
+    <div class="col-md-6"><article class="glass-card p-4 h-100">
+        <p class="text-primary fw-semibold mb-2">@cita.FechaHoraInicio.ToString("dd/MM/yyyy HH:mm") – @cita.FechaHoraFin.ToString("HH:mm")</p>
+        <h2 class="h5 text-break">@cita.IdMascotaNavigation?.NombreMascota</h2>
+        <p class="mb-1">Servicio: @(cita.IdServicioNavigation?.NombreServicio ?? "Sin servicio asociado")</p>
+        <p class="mb-1">Veterinario: @cita.IdEmpleadoNavigation?.Nombre @cita.IdEmpleadoNavigation?.Apellidos</p>
+        <p>Estado: <strong>@cita.EstadoCita</strong></p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="DetalleCita" asp-route-id="@cita.IdCita" class="btn btn-outline-primary btn-sm">Ver detalle</a>
+            @if (ProyectoVet.Controllers.PropietarioController.CanChange(cita))
+            {
+                <a asp-action="EditarCita" asp-route-id="@cita.IdCita" class="btn btn-outline-secondary btn-sm">Modificar</a>
+                <a asp-action="CancelarCita" asp-route-id="@cita.IdCita" class="btn btn-outline-danger btn-sm">Cancelar cita</a>
+            }
+        </div>
+    </article></div>
+}
+</div>

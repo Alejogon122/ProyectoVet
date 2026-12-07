@@ -9,6 +9,8 @@
 <div>
     <h4>Cita</h4>
     <dl class="row">
+        <dt class="col-sm-2">Servicio</dt>
+        <dd class="col-sm-10">@(Model.IdServicioNavigation?.NombreServicio ?? "Sin servicio asociado")</dd>
         <dt class="col-sm-2">Mascota</dt>
         <dd class="col-sm-10">@Model.IdMascotaNavigation?.NombreMascota</dd>
 

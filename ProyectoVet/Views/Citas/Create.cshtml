@@ -32,7 +32,18 @@
 
                     <div class="row g-3">
                         <div class="col-12">
-                            <label asp-for="IdMascota" class="form-label fw-semibold">Paciente (Mascota y Dueño) *</label>
+                            <label asp-for="IdServicio" class="form-label fw-semibold">Servicio</label>
+                            <select asp-for="IdServicio" class="form-select" data-service-select>
+                                <option value="">Sin servicio asociado (atención directa)</option>
+                                @foreach (var service in (IEnumerable<ProyectoVet.Models.Servicio>)ViewBag.Servicios)
+                                {
+                                    <option value="@service.IdServicio" data-duration="@service.DuracionMinutos">@service.NombreServicio (@service.DuracionMinutos min)@(service.Activo ? "" : " — Inactivo")</option>
+                                }
+                            </select>
+                            <p class="form-text" data-service-duration>Al seleccionar un servicio, su duración determina la hora de finalización.</p>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="IdMascota" class="form-label fw-semibold">Paciente (Mascota y Propietario) *</label>
                             <select asp-for="IdMascota" asp-items="ViewBag.IdMascota" class="form-select" required>
                                 <option value="">-- Seleccione el paciente --</option>
                             </select>
@@ -70,13 +81,7 @@
 
                         <div class="col-md-6">
                             <label asp-for="EstadoCita" class="form-label fw-semibold">Estado de la Cita *</label>
-                            <select asp-for="EstadoCita" class="form-select" required>
-                                <option value="Pendiente" selected>Pendiente</option>
-                                <option value="Confirmada">Confirmada</option>
-                                <option value="Completada">Completada</option>
-                                <option value="Cancelada">Cancelada</option>
-                                <option value="No asistio">No asistió</option>
-                            </select>
+                            <select asp-for="EstadoCita" asp-items="ViewBag.EstadosCita" class="form-select" required></select>
                             <span asp-validation-for="EstadoCita" class="text-danger small"></span>
                         </div>
 
@@ -88,7 +93,7 @@
 
                         <div class="col-12">
                             <label asp-for="Observaciones" class="form-label fw-semibold">Observaciones / Indicaciones Previas</label>
-                            <textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Instrucciones para el dueño (ej: ayuno de 8 horas, traer carnet...)"></textarea>
+                            <textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Instrucciones para el propietario (ej: ayuno de 8 horas, traer carnet...)"></textarea>
                             <span asp-validation-for="Observaciones" class="text-danger small"></span>
                         </div>
                     </div>
@@ -137,4 +142,5 @@
             });
         });
     </script>
+    <script src="~/js/servicios-cita.js" asp-append-version="true"></script>
 }
