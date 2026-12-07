@@ -1,6 +1,58 @@
 # ProyectoVet
 
-ProyectoVet es una aplicación web para organizar la atención de una clínica veterinaria. Centraliza los datos de propietarios y mascotas, la agenda, las consultas médicas, los expedientes clínicos y los catálogos administrativos. Incluye un portal para que los clientes consulten sus mascotas y gestionen sus citas.
+ProyectoVet es una aplicación web para gestionar una clínica veterinaria. Reúne propietarios, mascotas, agenda, consultas médicas, expedientes clínicos y catálogos administrativos. Incluye un portal para que los clientes consulten sus mascotas y gestionen sus citas.
+
+## Tecnologías
+
+- C# y ASP.NET Core MVC sobre .NET 8.
+- Vistas Razor, Bootstrap y jQuery Validation.
+- Entity Framework Core 8 con SQL Server.
+- Autenticación mediante cookies y autorización por roles.
+- xUnit para pruebas unitarias y de integración HTTP.
+- Python para las herramientas de medición de rendimiento.
+
+## Configuración y ejecución
+
+Se necesita el SDK de .NET 8 o uno compatible y una instancia accesible de SQL Server. La conexión se obtiene de `ConnectionStrings:ConexionVeterinaria`, configurable en `ProyectoVet/appsettings.json`, en la configuración de desarrollo o mediante la variable de entorno `ConnectionStrings__ConexionVeterinaria`.
+
+Desde la raíz del repositorio:
+
+```powershell
+dotnet restore ProyectoVet/ProyectoVet.csproj
+dotnet run --project ProyectoVet/ProyectoVet.csproj --launch-profile http
+```
+
+El perfil HTTP utiliza `http://localhost:5126`. El perfil HTTPS utiliza `https://localhost:7193` y se puede iniciar con `--launch-profile https`.
+
+Al iniciar, la aplicación crea la base desde el modelo si no existe, ejecuta la actualización del catálogo de servicios y registra los roles del personal que falten. `Program.cs` también inicializa una cuenta de administrador: la crea si no existe y, si encuentra la cuenta definida en ese código, le asigna el rol Administrador y la activa. Las cuentas de veterinario y recepción se crean desde **Administración → Empleados y perfiles**.
+
+La actualización de servicios está en `ProyectoVet/Data/Sql/001_catalogo_servicios.sql` y se ejecuta mediante `ServiciosSchema`. La conexión necesita permisos para crear la base cuando corresponda y aplicar los cambios del esquema. `EnsureCreated` por sí solo no actualiza una base existente.
+
+## Acceso y perfiles
+
+| Acceso | Ruta |
+|---|---|
+| Personal de la clínica | `/Auth/Login` |
+| Clientes o propietarios | `/Auth/LoginPropietario` |
+| Registro de propietarios | `/Auth/Registro` |
+| Perfil de la cuenta autenticada | `/Home/Perfil` |
+
+Cada cuenta debe estar activa. El cierre de sesión utiliza POST con token antiforgery. La cookie de autenticación tiene vencimiento deslizante de dos horas; los cambios de rol y la desactivación se comprueban en la siguiente petición.
+
+| Módulo | Administrador | Veterinario | Secretaria / Recepcionista | Propietario |
+|---|---|---|---|---|
+| Inicio | Panel general | Panel clínico y agenda asignada | Panel de recepción y agenda general | Resumen de mascotas y próximas citas |
+| Mi perfil | Consultar datos propios | Consultar datos propios | Consultar datos propios | Consultar datos propios |
+| Propietarios | Gestionar | Consultar | Gestionar | Consultar su perfil |
+| Mascotas | Gestionar | Consultar | Gestionar | Consultar las propias |
+| Citas | Gestionar | Consultar | Gestionar | Reservar, consultar, modificar y cancelar las propias según las reglas del portal |
+| Consultas y expedientes | Gestionar | Crear, consultar y editar | Sin acceso | Sin acceso |
+| Medicamentos | Gestionar | Consultar | Sin acceso | Sin acceso |
+| Empleados, especialidades y permisos | Gestionar | Sin acceso | Sin acceso | Sin acceso |
+| Servicios | Crear, consultar, editar y activar/desactivar | Sin acceso al módulo administrativo | Sin acceso al módulo administrativo | Consultar servicios activos |
+| Veterinarios y disponibilidad del portal | Sin acceso al portal del propietario | Sin acceso al portal del propietario | Sin acceso al portal del propietario | Consultar |
+
+En los módulos que ofrecen eliminación, **Gestionar** comprende crear, consultar, editar y eliminar, sujeto a las relaciones de la base de datos. La eliminación de consultas y expedientes corresponde exclusivamente al administrador. El rol Recepcionista utiliza los mismos permisos que Secretaria. La matriz efectiva de acceso está definida en `ProyectoVet/Security/RoleAccess.cs`; el catálogo de permisos es descriptivo.
 
 ## Funciones del sistema
 
@@ -87,134 +139,72 @@ Desde el portal puede:
 
 La disponibilidad se busca desde hoy hasta un año adelante, y las reservas deben tener inicio futuro. El servidor vuelve a comprobar las reglas al guardar. Cada propietario accede exclusivamente a sus mascotas y citas; no puede entrar a los módulos internos ni consultar expedientes clínicos.
 
-### Consideraciones sobre las operaciones
+## Reglas de las citas
 
-Las eliminaciones disponibles en los módulos internos requieren confirmación y están sujetas a las relaciones y restricciones de la base de datos. Activar o desactivar registros es una operación diferente de eliminarlos.
-
-Las reglas de citas están implementadas, pero la prueba de reservas simultáneas en SQL Server detectó interbloqueos y respuestas HTTP 500. La corrección sigue pendiente; consultar el [informe de concurrencia y rendimiento](performance/VALIDACION_SQL_Y_RENDIMIENTO.md) para conocer el alcance y los resultados de la evaluación.
-
-## Perfiles y vistas
-
-Cada empleado inicia sesión con su correo y contraseña. El sistema abre automáticamente el panel correspondiente a su rol:
-
-| Módulo | Administrador | Veterinario | Secretaria / Recepcionista |
-|---|---|---|---|
-| Panel de inicio | General | Clínico; agenda asignada al empleado | Recepción; agenda de la clínica |
-| Mi perfil | Datos propios | Datos propios | Datos propios |
-| Propietarios y mascotas | Gestionar | Consultar | Gestionar |
-| Citas | Gestionar | Consultar | Gestionar |
-| Consultas y expedientes | Gestionar | Crear, consultar y editar | Sin acceso |
-| Medicamentos | Gestionar | Consultar | Sin acceso |
-| Empleados, especialidades y permisos | Gestionar | Sin acceso | Sin acceso |
-
-La eliminación de consultas y expedientes queda reservada al administrador. El personal veterinario puede consultar el historial clínico compartido de la clínica; únicamente la agenda de su panel se filtra por empleado. Los menús, botones y rutas HTTP usan la misma matriz de acceso, definida en `ProyectoVet/Security/RoleAccess.cs`.
-
-### Crear las cuentas
-
-1. Reiniciar la aplicación para registrar el rol `Secretaria` y cargar la configuración de autenticación.
-2. Iniciar sesión como administrador.
-3. Abrir **Administración → Empleados y perfiles → Crear nuevo**.
-4. Completar los datos reales, establecer la contraseña, elegir **Veterinario** o **Secretaria** y marcar **Activo**.
-5. Iniciar sesión con cada cuenta para abrir su panel. Las cuentas existentes con rol **Recepcionista** usan el panel y los permisos de Secretaria.
-
-No se crean cuentas de veterinario o secretaria con contraseñas predeterminadas. Se conservan los usuarios existentes y no se requiere una migración de tablas. Si una cuenta es desactivada o su rol cambia, el acceso se actualiza en la siguiente petición.
-
-La autenticación usa una cookie protegida de ASP.NET Core, con vencimiento deslizante de dos horas. Cerrar sesión requiere POST y token antiforgery. Las sesiones anteriores a este cambio deben iniciar sesión nuevamente. Los permisos del catálogo `Permisos` son descriptivos; la matriz anterior controla el acceso efectivo.
-
-### Portal del propietario
-
-Desde el login del personal, elegir **Acceder al portal de propietarios** (`/Auth/LoginPropietario`) o **Crear una cuenta de propietario** (`/Auth/Registro`). Las cuentas se guardan en `Duenos`; no se agrega el propietario al catálogo de roles de empleados. El catálogo utiliza la nueva tabla `Servicios` y la relación opcional `Citas.IdServicio`.
-
-El propietario puede:
-
-- Registrarse con nombre, apellidos, cédula, teléfono, correo y contraseña confirmada de 8 a 100 caracteres. Se rechazan correo o cédula ya registrados; el registro público no vincula ni reemplaza una cuenta existente.
-- Consultar su perfil y sus mascotas, incluidas las inactivas. Recepción mantiene el registro y la actualización de mascotas; solo las activas pueden reservar citas.
-- Consultar veterinarios activos, especialidades y un catálogo independiente de servicios activos con nombre, descripción y duración estimada. No se publican precios.
-- Buscar disponibilidad por mascota, veterinario, servicio y fecha. La duración proviene del servicio, no de un parámetro del navegador. Se ofrecen inicios cada 15 minutos, excluyendo conflictos del veterinario y de la mascota. La reserva vuelve a validar el horario al guardar.
-- Reservar, consultar y modificar sus propias citas seleccionando un servicio activo. El servidor calcula la finalización a partir del inicio y la duración del servicio; ignora cualquier finalización enviada por el navegador. El estado y el autor de creación no se aceptan del formulario público.
-- Cancelar citas futuras pendientes o confirmadas mediante confirmación y POST. Se conserva la cita como cancelada y se libera su horario. Para modificar citas pasadas, completadas, canceladas o con inasistencia, se debe contactar a recepción.
-
-Los identificadores enviados en URL o formularios se verifican contra el propietario autenticado. Una cita ajena responde 404, y los módulos internos quedan bloqueados. La cookie identifica el tipo de cuenta para evitar confundir un `IdDueno` con un `IdEmpleado` del mismo número. Desactivar al propietario revoca su acceso en la siguiente petición.
-
-Las contraseñas nuevas y los restablecimientos de propietarios se guardan con hash de ASP.NET Core Identity, compatible con el campo existente de 100 caracteres. Las contraseñas antiguas de propietarios se convierten a hash al iniciar sesión correctamente. Recepción puede restablecerlas desde **Propietarios → Editar**; dejar el campo vacío conserva la contraseña actual. Las cuentas existentes deben utilizar su acceso actual o solicitar un restablecimiento; crear otra cuenta no recupera sus mascotas.
-
-Las reglas de duración, horario y solapamiento se comparten con recepción en `Services/CitaRules.cs`. En SQL Server, la validación y el guardado de reservas y modificaciones usan una transacción serializable para proteger la comprobación de disponibilidad. La prueba de contención real en SQL Server sigue pendiente: el proveedor en memoria no reproduce bloqueos ni índices.
-
-Correspondencia con los requerimientos del propietario mencionados en la exposición:
-
-| Requerimiento | Implementación y evidencia en `PropietarioHttpTests` |
-|---|---|
-| RF-01 | Registro público, validación, rechazo de duplicados, hash e inicio de sesión. |
-| RF-03 | Listado exclusivo de mascotas propias; bloqueo de módulos internos. |
-| RF-04 | Veterinarios activos y catálogo independiente de servicios activos con nombre, descripción y duración. |
-| RF-06 | Disponibilidad y reserva por servicio; duración calculada en el servidor y rechazo de mascota ajena, servicio retirado, veterinario inactivo, solapamientos y horarios inválidos. |
-| RF-08 | Listado y detalle de citas propias; una cita ajena responde 404. |
-| RF-09 | Modificación de cita propia futura pendiente o confirmada, preservando estado y autor. |
-| RF-10 | Cancelación confirmada mediante POST y liberación del horario, sin borrar el historial. |
-
-### Administración de servicios y actualización de la base
-
-1. Reiniciar la aplicación para aplicar `Data/Sql/001_catalogo_servicios.sql`. La actualización es aditiva, transaccional e idempotente; requiere permisos para crear la tabla y agregar columna, índice y clave foránea. El SQL está integrado como recurso de la aplicación y también puede ejecutarse manualmente contra la base correspondiente con `sqlcmd -I` o desde SSMS.
-2. Ingresar como administrador y abrir **Administración → Servicios de la clínica → Registrar servicio**.
-3. Completar nombre único, descripción y duración de 5 a 480 minutos. Marcar **Disponible para reservar** para publicarlo en el portal.
-4. Los propietarios pueden abrir **Servicios**, seleccionar uno y buscar horarios. Si no hay servicios activos, las nuevas reservas del portal quedan deshabilitadas.
-
-Desactivar un servicio no elimina registros ni modifica citas. Cambiar su duración tampoco altera los horarios guardados; las nuevas reservas y reprogramaciones usan la duración vigente. El propietario debe seleccionar un servicio activo al reprogramar y puede cancelar una cita aunque su servicio esté inactivo. Las citas anteriores conservan `IdServicio = NULL` y se muestran como **Sin servicio asociado**. Recepción puede seguir registrando atenciones directas sin servicio; cuando selecciona uno, el servidor también aplica su duración. No se crean servicios, tarifas ni datos comerciales ficticios al iniciar.
-
-La aplicación usa `EnsureCreated`, que por sí solo no actualiza bases existentes. Por eso se agregó esta actualización versionada independiente de migraciones EF. Se verificó con SQL Server LocalDB en bases temporales: conservación de citas antiguas, ejecución repetida, creación desde el modelo EF, relación y restricciones de duración. Las bases temporales se eliminaron al terminar. Esta comprobación no sustituye la prueba pendiente de reservas concurrentes.
-
-### Estados de las citas
-
-La política de `Services/CitaStates.cs` controla las opciones del formulario interno y la validación del servidor. Los cambios se comprueban contra el estado guardado en la base, dentro de la transacción de escritura, para rechazar también formularios antiguos o manipulados.
+Las reglas de horario, duración y solapamiento están en `ProyectoVet/Services/CitaRules.cs`; las transiciones de estado están en `ProyectoVet/Services/CitaStates.cs`.
 
 | Estado actual | Cambios permitidos |
 |---|---|
 | Cita nueva | Pendiente o Confirmada |
 | Pendiente | Confirmada o Cancelada |
 | Confirmada | Completada, Cancelada o No asistió |
-| Completada, Cancelada o No asistió | Ningún cambio de estado |
+| Completada, Cancelada o No asistió | Conservar el estado actual |
 
-Se permite conservar el estado actual al corregir otros datos. Una cita cerrada no puede reabrirse: debe registrarse otra cita. No se agregan límites temporales para los cambios del personal; el propietario conserva la restricción de modificar o cancelar únicamente citas futuras pendientes o confirmadas. La cancelación del propietario utiliza la misma política de estados. Se mantienen las equivalencias históricas `En Atención`/`En Atencion` → `Confirmada` y `No asistió` → `No asistio`.
+Se puede conservar el estado al corregir otros datos. Una cita cerrada no puede reabrirse mediante un cambio de estado. El propietario solo puede modificar o cancelar citas propias futuras pendientes o confirmadas.
 
-Este cambio no modifica el esquema ni los estados de las citas existentes. Las pruebas cubren las 25 combinaciones de los cinco estados, los estados iniciales, valores históricos e inválidos, opciones del formulario, POST manipulados y formularios abiertos antes de una cancelación.
+El servicio es obligatorio para reservar o reprogramar desde el portal. En el módulo interno es opcional; cuando se selecciona, su duración determina la hora final. Desactivar un servicio o modificar su duración conserva el horario de las citas existentes. Las citas sin servicio asociado se muestran con esa indicación.
 
-### Pendientes de la revisión de requerimientos
+En SQL Server, las reservas y modificaciones utilizan una transacción con aislamiento Serializable para validar y guardar. Cancelar conserva la cita y libera el horario; eliminarla es una operación distinta del módulo interno, sujeta a las relaciones de la base de datos.
 
-El control de transiciones de citas está implementado. La lista de trabajo restante es:
+## Organización del repositorio
 
-1. Probar reservas simultáneas sobre SQL Server real y documentar el resultado.
-2. Repetir las pruebas de rendimiento con sesiones autenticadas y verificar el límite de cinco segundos.
-3. Actualizar la exposición y la documentación de requerimientos, historias de usuario y trazabilidad con las funcionalidades actuales y las evidencias de pruebas. Falta contrastar las definiciones completas de los 17 requerimientos; el guion de exposición solo identifica siete por número.
-4. Documentar el cambio de alcance que incorporó expedientes clínicos.
-5. Consolidar un registro de incidencias con correcciones y verificación posterior.
+| Ruta | Contenido |
+|---|---|
+| `ProyectoVet/Controllers` | Acciones de los módulos y del portal |
+| `ProyectoVet/Models` | Entidades y modelos de las vistas |
+| `ProyectoVet/Views` | Vistas Razor de cada módulo |
+| `ProyectoVet/Data` | Contexto EF Core y actualización SQL de servicios |
+| `ProyectoVet/Security` | Autenticación, validación de cookies, roles y contraseñas de propietarios |
+| `ProyectoVet/Services` | Reglas, estados y transacciones de citas |
+| `ProyectoVet/wwwroot` | Estilos, scripts y recursos estáticos |
+| `ProyectoVet.Tests` | Pruebas unitarias y de integración HTTP |
+| `performance` | Herramientas, muestras e informes de concurrencia y rendimiento |
 
-### Verificación
+## Pruebas
+
+Ejecutar la suite funcional desde la raíz:
 
 ```powershell
 dotnet test ProyectoVet.Tests/ProyectoVet.Tests.csproj --configuration Release
 ```
 
-Las pruebas HTTP arrancan Kestrel con una base aislada en memoria y cuentas sintéticas. Verifican login, paneles, navegación, perfil propio, bloqueo de URL y POST, creación de cuentas por el administrador, cierre de sesión, desactivación y cambios de rol.
-
-La suite contiene 219 casos: 120 unitarios (`Category=Unit`) y 99 de integración HTTP (`Category=Integration`). Las pruebas unitarias usan una base aislada en memoria cuando necesitan persistencia; no requieren SQL Server ni abren un servidor HTTP.
+Se pueden seleccionar las categorías por separado:
 
 ```powershell
-# Solo pruebas unitarias
 dotnet test ProyectoVet.Tests/ProyectoVet.Tests.csproj --configuration Release --filter "Category=Unit"
-
-# Solo integración HTTP
 dotnet test ProyectoVet.Tests/ProyectoVet.Tests.csproj --configuration Release --filter "Category=Integration"
 ```
 
-La cobertura de los perfiles se distribuye en:
+Las pruebas cubren autenticación, roles, paneles, gestión de pacientes, atención clínica, transiciones de citas y operaciones del propietario. Las pruebas HTTP ejecutan cookies, antiforgery, autorización y vistas Razor con una base aislada en memoria. Ese proveedor no reproduce los bloqueos, índices ni el rendimiento de SQL Server.
 
-- `AuthControllerTests`: credenciales válidas e inválidas, cuentas inactivas, roles desconocidos, identidad autenticada, cierre de sesión y respuesta 403.
-- `HomeRoleTests`: selección del panel, contadores por rol, agenda propia ordenada y limitada, estados vacíos, acceso anónimo y perfil del empleado autenticado.
-- `RoleAccessTests`: límites de cada rol, compatibilidad con Recepcionista, rechazo de identidades no autenticadas y autorización sobre la acción resuelta por MVC.
-- `RoleAccessHttpTests`: verificación conjunta de cookies, antiforgery, rutas protegidas y vistas Razor.
-- `CitaStateTests`: 42 casos unitarios de transiciones, persistencia, estados iniciales, compatibilidad histórica y opciones del formulario interno.
-- `PropietarioHttpTests`: 77 casos HTTP sobre registro, contraseñas, separación de cuentas, acceso a datos propios, catálogo y administración de servicios, duración calculada en el servidor, reserva, modificación, cancelación y liberación de horarios, restricciones, antiforgery y control de estados desde el módulo interno.
+### Concurrencia SQL y rendimiento autenticado
 
-Las pruebas directas de controladores no ejecutan los filtros de autorización ni antiforgery; esa protección se comprueba con las pruebas HTTP. El proveedor en memoria tampoco comprueba índices, restricciones ni rendimiento de SQL Server.
+Para ejecutar la evaluación con SQL Server LocalDB, Python 3 y datos sintéticos:
 
-El informe de `performance/INFORME.md` corresponde a las mediciones anteriores a la protección de rutas. El script de rendimiento anónimo detectará ahora la redirección al login y se detendrá; para nuevas mediciones se necesita una sesión autenticada con los permisos correspondientes.
+```powershell
+dotnet run --project performance/SqlValidation/SqlValidation.csproj --configuration Release
+python performance/summarize_validation.py
+```
+
+El ejecutor crea una base temporal independiente de la conexión de la aplicación, prueba reservas simultáneas, mide lecturas con sesiones autenticadas y elimina su base al finalizar. Guarda las muestras y resultados en `performance/authenticated`. Devuelve código distinto de cero si falla algún escenario o se supera el criterio de rendimiento.
+
+La evidencia disponible registra 81 000 lecturas autenticadas, sin errores y con máximo de 240.721 ms. La evaluación de concurrencia registró 47 respuestas HTTP 500 en 60 reservas y no aprobó ninguno de los 12 lotes. No se guardaron citas solapadas, pero también fallaron reservas con recursos independientes.
+
+El [informe de validación](performance/VALIDACION_SQL_Y_RENDIMIENTO.md) contiene el método, los resultados y los pasos de reproducción. Los tiempos corresponden a lecturas HTTP locales con datos sintéticos y una base pequeña; no acreditan el rendimiento de escrituras ni capacidad de producción.
+
+## Limitaciones actuales
+
+- Las reservas simultáneas en SQL Server pueden producir interbloqueos (error 1205). EF Core puede envolverlos en una excepción que el controlador no captura, causando HTTP 500. La corrección sigue pendiente.
+- Las contraseñas de propietarios se guardan con hash; las cuentas antiguas con contraseña sin hash se convierten después de un inicio de sesión correcto. La autenticación de empleados compara actualmente la contraseña con el valor guardado en la base.
+- El propietario consulta su perfil y sus mascotas, pero la actualización de esos datos y el restablecimiento de su contraseña se realizan mediante recepción o administración.
+- El catálogo de medicamentos mantiene datos descriptivos; no administra existencias ni ventas. El catálogo de servicios mantiene nombre, descripción, duración y disponibilidad, sin precios.
